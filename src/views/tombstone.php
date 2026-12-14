@@ -1,5 +1,6 @@
 <?php
-$cat = CATEGORIES[$category] ?? CATEGORIES['rip'];
+/** @var string|null $category */
+$cat = CATEGORIES[$category ?? 'rip'] ?? CATEGORIES['rip'];
 ?>
 <div class="tombstone" aria-hidden="true">
     <img class="tombstone__base" src="<?= asset('img/' . $cat['base'] . '.webp') ?>" alt="" loading="lazy">
