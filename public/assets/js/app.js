@@ -217,6 +217,7 @@
     }
   };
 
+  document.addEventListener('htmx:after:history:update', syncNav);
   document.body.addEventListener('closeModal', closeModal);
   document.body.addEventListener('toast', (e) => showToast(e.detail.value));
 
@@ -225,7 +226,9 @@
     if (ctx?.target?.id === 'main-content') {
       syncNav();
       initValidation(ctx.target);
-      if (ctx.request?.headers?.['HX-Boosted'] === 'true') window.scrollTo(0, 0);
+      if (ctx.request?.headers?.['HX-Boosted'] === 'true' && window.scrollY > 0) {
+        window.scrollTo(0, 0);
+      }
     }
     if (ctx?.target?.id === 'modal-body') {
       initValidation(modal);

@@ -49,7 +49,7 @@ $nonce = csp_nonce();
         hx-boost:inherited="true"
         hx-target:inherited="#main-content"
         hx-select:inherited="#main-content"
-        hx-swap:inherited="outerSync transition:true"
+        hx-swap:inherited="outerSync show:none"
         hx-sync:inherited="#main-content:replace">
     <div class="wrap site-header__inner">
         <a class="brand" href="index.php">
@@ -130,7 +130,7 @@ $nonce = csp_nonce();
                 <input type="hidden" name="view" value="<?= $view ?>">
                 <label for="sort-select">Urutkan:</label>
                 <select id="sort-select" name="sort" data-view="<?= $view ?>"
-                        hx-get="decisions.php?action=list&amp;view=<?= $view ?>" hx-target="#results" hx-swap="outerMorph transition:true"
+                        hx-get="decisions.php?action=list&amp;view=<?= $view ?>" hx-target="#results" hx-swap="outerMorph"
                         hx-sync="this:replace">
                     <?php foreach (DecisionRepository::SORTS as $key => $s): ?>
                         <option value="<?= $key ?>"<?= $sort === $key ? ' selected' : '' ?>><?= e($s['label']) ?></option>
