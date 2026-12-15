@@ -25,9 +25,53 @@ const CATEGORIES = [
     'cross'     => ['label' => 'Klasik (salib)',     'base' => 'tombstone-cross',  'icon' => null],
 ];
 
+const IMG_DIMS = [
+    'cat.webp'               => [132, 148],
+    'clouds.webp'            => [122, 87],
+    'graveyard-scene.webp'   => [597, 247],
+    'icon-book.webp'         => [71, 51],
+    'icon-code.webp'         => [64, 45],
+    'icon-coffee.webp'       => [55, 63],
+    'icon-education.webp'    => [70, 51],
+    'icon-fitness.webp'      => [73, 45],
+    'icon-game.webp'         => [64, 44],
+    'icon-laptop.webp'       => [78, 71],
+    'icon-money.webp'        => [53, 63],
+    'icon-movie.webp'        => [57, 61],
+    'icon-plant.webp'        => [56, 54],
+    'icon-rocket.webp'       => [54, 58],
+    'icon-travel.webp'       => [65, 60],
+    'lantern.webp'           => [102, 125],
+    'raven.webp'             => [132, 142],
+    'shovel.webp'            => [140, 144],
+    'skull.webp'             => [127, 82],
+    'tombstone-cracked.webp' => [138, 154],
+    'tombstone-cross.webp'   => [121, 174],
+    'tombstone-laurel.webp'  => [145, 167],
+    'tombstone-rip.webp'     => [151, 151],
+    'tombstone-skull.webp'   => [125, 167],
+    'underline-red.webp'     => [433, 33],
+];
+
+function img_dims(string $filename): string
+{
+    if (!isset(IMG_DIMS[$filename])) {
+        return '';
+    }
+    [$w, $h] = IMG_DIMS[$filename];
+    return ' width="' . $w . '" height="' . $h . '"';
+}
+
 function asset(string $path): string
 {
-    return 'assets/' . ltrim($path, '/');
+    static $versions = [];
+    $clean = ltrim($path, '/');
+    if (!isset($versions[$clean])) {
+        $full = __DIR__ . '/../public/assets/' . $clean;
+        $versions[$clean] = is_file($full) ? (string) filemtime($full) : '';
+    }
+    $url = 'assets/' . $clean;
+    return $versions[$clean] !== '' ? $url . '?v=' . $versions[$clean] : $url;
 }
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];

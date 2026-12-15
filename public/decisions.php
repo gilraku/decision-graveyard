@@ -19,10 +19,11 @@ function back(string $view = 'graveyard', array $extra = []): never
 
 function toast(string $message, array $extra = []): void
 {
-    $events = ['toast' => ['value' => $message, 'target' => 'body']];
+    $events = [];
     foreach ($extra as $name) {
         $events[$name] = ['target' => 'body'];
     }
+    $events['toast'] = ['value' => $message, 'target' => 'body'];
     header('HX-Trigger: ' . json_encode($events));
 }
 
@@ -63,6 +64,7 @@ switch ($action) {
             if (!is_htmx()) {
                 back('graveyard', ['flash' => reset($errors)]);
             }
+            http_response_code(422);
             header('HX-Retarget: #bury-form');
             header('HX-Reswap: outerHTML');
             echo view('decision_form', ['mode' => 'create', 'data' => $data, 'errors' => $errors]);
@@ -89,6 +91,7 @@ switch ($action) {
             if (!is_htmx()) {
                 back($existing['status'] === 'buried' ? 'graveyard' : 'archive', ['edit' => $id, 'flash' => reset($errors)]);
             }
+            http_response_code(422);
             header('HX-Retarget: #edit-form');
             header('HX-Reswap: outerHTML');
             echo view('decision_form', ['mode' => 'edit', 'data' => $data + ['id' => $id], 'errors' => $errors, 'id' => $id]);

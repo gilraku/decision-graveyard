@@ -18,58 +18,68 @@ $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
 
 $nav = ['graveyard' => 'Kuburan', 'archive' => 'Hidup lagi', 'about' => 'Tentang'];
+$pageTitles = [
+    'graveyard' => 'Kuburan | Decision Graveyard',
+    'archive'   => 'Hidup lagi | Decision Graveyard',
+    'about'     => 'Tentang | Decision Graveyard',
+];
+$nonce = csp_nonce();
 ?>
 <!doctype html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Decision Graveyard</title>
-    <meta name="htmx-config" content='{"noSwap":[204,304,"4xx","5xx"]}'>
+    <title><?= e($pageTitles[$view]) ?></title>
+    <meta name="htmx-config" content='<?= e(json_encode(['noSwap' => [204, 304, '4xx', '5xx'], 'inlineScriptNonce' => $nonce, 'includeIndicatorCSS' => false])) ?>'>
     <meta name="description" content="Tempat istirahat rencana yang hampir jadi.">
     <link rel="icon" href="<?= asset('img/tombstone-rip.webp') ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= asset('css/style.css') ?>">
-    <script src="<?= asset('js/htmx.min.js') ?>" defer></script>
-    <script src="<?= asset('js/app.js') ?>" defer></script>
+    <script nonce="<?= e($nonce) ?>" src="<?= asset('js/htmx.min.js') ?>" defer></script>
+    <script nonce="<?= e($nonce) ?>" src="<?= asset('js/app.js') ?>" defer></script>
 </head>
 <body hx-headers:inherited='{"X-CSRF-Token": "<?= e(csrf_token()) ?>"}'>
+
+<a class="skip-link visually-hidden" href="#main-content">Lewati ke konten utama</a>
 
 <header class="site-header">
     <div class="wrap site-header__inner">
         <a class="brand" href="index.php">
-            <img class="brand__stone" src="<?= asset('img/tombstone-rip.webp') ?>" alt="">
+            <img class="brand__stone" src="<?= asset('img/tombstone-rip.webp') ?>" alt=""<?= img_dims('tombstone-rip.webp') ?>>
             <span class="brand__text">
                 <span class="brand__title">Decision Graveyard</span>
-                <img class="brand__underline" src="<?= asset('img/underline-red.webp') ?>" alt="">
+                <img class="brand__underline" src="<?= asset('img/underline-red.webp') ?>" alt=""<?= img_dims('underline-red.webp') ?>>
                 <span class="brand__tagline">Tempat istirahat rencana yang hampir jadi.</span>
             </span>
         </a>
 
         <nav class="nav" aria-label="Utama">
-            <?php foreach ($nav as $key => $label): ?>
-                <a href="index.php?view=<?= $key ?>"<?= $view === $key ? ' class="is-active" aria-current="page"' : '' ?>><?= $label ?></a>
-            <?php endforeach; ?>
+            <ul>
+                <?php foreach ($nav as $key => $label): ?>
+                    <li><a href="index.php?view=<?= $key ?>"<?= $view === $key ? ' class="is-active" aria-current="page"' : '' ?>><?= $label ?></a></li>
+                <?php endforeach; ?>
+            </ul>
         </nav>
 
         <div class="scene" aria-hidden="true">
-            <img class="scene__clouds" src="<?= asset('img/clouds.webp') ?>" alt="">
+            <img class="scene__clouds" src="<?= asset('img/clouds.webp') ?>" alt=""<?= img_dims('clouds.webp') ?>>
             <div class="scene__art">
-                <img class="scene__hill" src="<?= asset('img/graveyard-scene.webp') ?>" alt="">
-                <img class="scene__cat" src="<?= asset('img/cat.webp') ?>" alt="">
+                <img class="scene__hill" src="<?= asset('img/graveyard-scene.webp') ?>" alt=""<?= img_dims('graveyard-scene.webp') ?>>
+                <img class="scene__cat" src="<?= asset('img/cat.webp') ?>" alt=""<?= img_dims('cat.webp') ?>>
             </div>
         </div>
     </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="main-content" tabindex="-1" hx-history-elt>
 
 <?php if ($view === 'about'): ?>
 
-    <section class="about">
-        <h1 class="section-title">Tentang</h1>
+    <section class="about" aria-labelledby="about-title">
+        <h1 class="section-title" id="about-title">Tentang</h1>
         <div class="about__grid">
             <div class="about__text">
                 <p>Setiap orang punya kuburan kecil berisi rencana yang hampir jadi: kursus yang berhenti di video ketiga,
@@ -78,21 +88,22 @@ $nav = ['graveyard' => 'Kuburan', 'archive' => 'Hidup lagi', 'about' => 'Tentang
                    lengkap dengan penyebab kematiannya. Menulisnya membantu kita jujur kenapa sesuatu gagal,
                    dan kadang, sesuatu pantas dibangkitkan lagi.</p>
                 <ul class="about__list">
-                    <li><b>Kuburkan</b> menyimpan keputusan baru ke database.</li>
-                    <li><b>Kuburan</b> menampilkan semua yang sudah dikubur.</li>
-                    <li><b>Ubah</b> mengubah tulisan di nisan.</li>
-                    <li><b>Bangkitkan</b> memindahkannya ke halaman Hidup lagi, tanda rencana itu dijalankan kembali.</li>
-                    <li><b>Lupakan</b> menghapusnya selamanya.</li>
+                    <li><strong>Kuburkan</strong> menyimpan keputusan baru ke database.</li>
+                    <li><strong>Kuburan</strong> menampilkan semua yang sudah dikubur.</li>
+                    <li><strong>Ubah</strong> mengubah tulisan di nisan.</li>
+                    <li><strong>Bangkitkan</strong> memindahkannya ke halaman Hidup lagi, tanda rencana itu dijalankan kembali.</li>
+                    <li><strong>Lupakan</strong> menghapusnya selamanya.</li>
                 </ul>
                 <p class="muted">Dibangun dengan HTML5, CSS, JavaScript, HTMX, PHP native, dan PostgreSQL.</p>
             </div>
-            <img class="about__art" src="<?= asset('img/shovel.webp') ?>" alt="">
+            <img class="about__art" src="<?= asset('img/shovel.webp') ?>" alt="" fetchpriority="high"<?= img_dims('shovel.webp') ?>>
         </div>
     </section>
 
 <?php else: ?>
 
     <?php if ($view === 'graveyard'): ?>
+        <h1 class="visually-hidden">Kuburan Keputusan</h1>
         <section class="bury" aria-labelledby="bury-title">
             <h2 class="section-title" id="bury-title">Kuburkan keputusan baru</h2>
             <div class="panel">
@@ -103,19 +114,25 @@ $nav = ['graveyard' => 'Kuburan', 'archive' => 'Hidup lagi', 'about' => 'Tentang
 
     <section class="yard" aria-labelledby="yard-title">
         <div class="yard__head">
-            <h1 class="section-title" id="yard-title"><?= $view === 'archive' ? 'Bangkit dari kubur' : 'Di pemakaman' ?></h1>
+            <?php if ($view === 'archive'): ?>
+                <h1 class="section-title" id="yard-title" tabindex="-1">Bangkit dari kubur</h1>
+            <?php else: ?>
+                <h2 class="section-title" id="yard-title" tabindex="-1">Di pemakaman</h2>
+            <?php endif; ?>
             <?= view('count', ['count' => $count]) ?>
 
-            <label class="sort">
-                <span>Urutkan:</span>
-                <select id="sort-select" name="sort"
+            <form class="sort" method="get" action="index.php">
+                <input type="hidden" name="view" value="<?= $view ?>">
+                <label for="sort-select">Urutkan:</label>
+                <select id="sort-select" name="sort" data-view="<?= $view ?>"
                         hx-get="decisions.php?action=list&amp;view=<?= $view ?>" hx-target="#results" hx-swap="outerHTML"
-                        onchange="if(!window.htmx){location='index.php?view=<?= $view ?>&sort='+this.value}">
+                        hx-sync="this:replace">
                     <?php foreach (DecisionRepository::SORTS as $key => $s): ?>
                         <option value="<?= $key ?>"<?= $sort === $key ? ' selected' : '' ?>><?= e($s['label']) ?></option>
                     <?php endforeach; ?>
                 </select>
-            </label>
+                <noscript><button type="submit" class="btn btn--ghost btn--sm">Terapkan</button></noscript>
+            </form>
         </div>
 
         <?= view('results', ['items' => $items, 'view' => $view]) ?>
@@ -130,7 +147,7 @@ $nav = ['graveyard' => 'Kuburan', 'archive' => 'Hidup lagi', 'about' => 'Tentang
 </footer>
 
 <dialog class="modal" id="modal" aria-labelledby="modal-title" closedby="any"<?= $editItem ? ' open data-server-open' : '' ?>>
-    <button class="modal__close" type="button" data-close-modal aria-label="Tutup">&times;</button>
+    <button class="modal__close" type="button" commandfor="modal" command="request-close" aria-label="Tutup">&times;</button>
     <div id="modal-body">
         <?php if ($editItem): ?>
             <h1 class="modal__title" id="modal-title">Ubah nisan</h1>
@@ -140,7 +157,7 @@ $nav = ['graveyard' => 'Kuburan', 'archive' => 'Hidup lagi', 'about' => 'Tentang
 </dialog>
 
 <dialog class="modal modal--confirm" id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text" closedby="any">
-    <img src="<?= asset('img/skull.webp') ?>" alt="" class="confirm__art">
+    <img src="<?= asset('img/skull.webp') ?>" alt="" class="confirm__art" loading="lazy" fetchpriority="low"<?= img_dims('skull.webp') ?>>
     <h1 class="modal__title" id="confirm-title">Lupakan selamanya?</h1>
     <p id="confirm-text"></p>
     <form method="dialog" class="confirm__actions">
@@ -149,7 +166,12 @@ $nav = ['graveyard' => 'Kuburan', 'archive' => 'Hidup lagi', 'about' => 'Tentang
     </form>
 </dialog>
 
-<div class="toast" id="toast" popover="manual" aria-hidden="true"></div>
+<div class="toast-region" role="region" aria-label="Notifikasi">
+    <div class="toast" id="toast" popover="manual">
+        <span class="toast__text" id="toast-text"></span>
+        <button type="button" class="toast__close" popovertarget="toast" popovertargetaction="hide" aria-label="Tutup notifikasi">&times;</button>
+    </div>
+</div>
 <div class="visually-hidden" id="announcer" role="status" aria-live="polite" data-flash="<?= $flash ? e($flash) : '' ?>"></div>
 
 </body>
