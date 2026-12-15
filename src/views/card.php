@@ -31,9 +31,9 @@ $titleTxt = e($d['title']);
                     <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
                     <input type="hidden" name="action" value="resurrect">
                     <input type="hidden" name="id" value="<?= (int) $d['id'] ?>">
-                    <button type="submit" class="link-btn">
+                    <button type="submit" class="link-btn" aria-label="Bangkitkan “<?= $titleTxt ?>”">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3v5h-5"/></svg>
-                        Bangkitkan<span class="visually-hidden"> “<?= $titleTxt ?>”</span>
+                        Bangkitkan
                     </button>
                 </form>
             <?php else: ?>
@@ -43,9 +43,9 @@ $titleTxt = e($d['title']);
                     <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
                     <input type="hidden" name="action" value="rebury">
                     <input type="hidden" name="id" value="<?= (int) $d['id'] ?>">
-                    <button type="submit" class="link-btn">
+                    <button type="submit" class="link-btn" aria-label="Kubur lagi “<?= $titleTxt ?>”">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 20v-9a5 5 0 0 1 10 0v9"/><path d="M12 9v6M9.5 11.5h5"/></svg>
-                        Kubur lagi<span class="visually-hidden"> “<?= $titleTxt ?>”</span>
+                        Kubur lagi
                     </button>
                 </form>
             <?php endif; ?>
@@ -54,9 +54,9 @@ $titleTxt = e($d['title']);
 
             <a class="link-btn" href="index.php?<?= e(http_build_query(['view' => $isBuried ? 'graveyard' : 'archive', 'edit' => (int) $d['id']])) ?>"
                hx-get="decisions.php?action=edit&amp;id=<?= (int) $d['id'] ?>" hx-target="#modal-body" hx-swap="innerHTML"
-               hx-sync="closest .card:drop">
+               hx-sync="closest .card:drop" aria-label="Ubah “<?= $titleTxt ?>”">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
-                Ubah<span class="visually-hidden"> “<?= $titleTxt ?>”</span>
+                Ubah
             </a>
 
             <span class="sep" aria-hidden="true"></span>
@@ -68,9 +68,9 @@ $titleTxt = e($d['title']);
                 <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
                 <input type="hidden" name="action" value="delete">
                 <input type="hidden" name="id" value="<?= (int) $d['id'] ?>">
-                <button type="submit" class="link-btn link-btn--danger">
+                <button type="submit" class="link-btn link-btn--danger" aria-label="Lupakan “<?= $titleTxt ?>”">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>
-                    Lupakan<span class="visually-hidden"> “<?= $titleTxt ?>”</span>
+                    Lupakan
                 </button>
             </form>
     </div>

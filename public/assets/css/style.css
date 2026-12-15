@@ -521,17 +521,18 @@ form.htmx-request .btn[type="submit"]::after {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
   gap: 30px 28px;
 }
 
 .card {
   display: grid;
   grid-template-columns: 128px 1fr;
+  grid-template-rows: 1fr auto;
   gap: 6px 16px;
   border: var(--line);
   border-radius: var(--radius);
-  padding: 16px 20px 14px 8px;
+  padding: 16px 16px 14px 10px;
   background: rgba(255, 255, 255, .22);
   box-shadow: 2px 2px 0 rgba(22, 21, 19, .9);
   position: relative;
@@ -625,18 +626,19 @@ form.htmx-request .btn[type="submit"]::after {
 
 .sep {
   width: 1.5px;
-  height: 22px;
+  height: 18px;
   background: var(--ink);
-  margin-inline: 10px;
+  margin-inline: 8px;
 }
 
 .link-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   min-block-size: var(--target-size);
   font: inherit;
-  font-size: .95rem;
+  font-size: .9rem;
+  white-space: nowrap;
   color: var(--ink);
   background: none;
   border: 0;
@@ -647,8 +649,9 @@ form.htmx-request .btn[type="submit"]::after {
 }
 
 .link-btn svg {
-  width: 19px;
-  height: 19px;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
   fill: none;
   stroke: currentColor;
   stroke-width: 2.2;
@@ -1135,6 +1138,16 @@ form.htmx-request .btn[type="submit"]::after {
 
   .about__art {
     width: 140px;
+  }
+}
+
+@media (max-width: 360px) {
+  .card__actions {
+    gap: 6px 14px;
+  }
+
+  .sep {
+    display: none;
   }
 }
 
