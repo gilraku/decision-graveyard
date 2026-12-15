@@ -45,7 +45,12 @@ $nonce = csp_nonce();
 
 <a class="skip-link visually-hidden" href="#main-content">Lewati ke konten utama</a>
 
-<header class="site-header">
+<header class="site-header"
+        hx-boost:inherited="true"
+        hx-target:inherited="#main-content"
+        hx-select:inherited="#main-content"
+        hx-swap:inherited="outerSync transition:true"
+        hx-sync:inherited="#main-content:replace">
     <div class="wrap site-header__inner">
         <a class="brand" href="index.php">
             <img class="brand__stone" src="<?= asset('img/tombstone-rip.webp') ?>" alt=""<?= img_dims('tombstone-rip.webp') ?>>
@@ -56,7 +61,7 @@ $nonce = csp_nonce();
             </span>
         </a>
 
-        <nav class="nav" aria-label="Utama">
+        <nav class="nav" id="site-nav" aria-label="Utama">
             <ul>
                 <?php foreach ($nav as $key => $label): ?>
                     <li><a href="index.php?view=<?= $key ?>"<?= $view === $key ? ' class="is-active" aria-current="page"' : '' ?>><?= $label ?></a></li>
@@ -125,7 +130,7 @@ $nonce = csp_nonce();
                 <input type="hidden" name="view" value="<?= $view ?>">
                 <label for="sort-select">Urutkan:</label>
                 <select id="sort-select" name="sort" data-view="<?= $view ?>"
-                        hx-get="decisions.php?action=list&amp;view=<?= $view ?>" hx-target="#results" hx-swap="outerHTML"
+                        hx-get="decisions.php?action=list&amp;view=<?= $view ?>" hx-target="#results" hx-swap="outerMorph transition:true"
                         hx-sync="this:replace">
                     <?php foreach (DecisionRepository::SORTS as $key => $s): ?>
                         <option value="<?= $key ?>"<?= $sort === $key ? ' selected' : '' ?>><?= e($s['label']) ?></option>

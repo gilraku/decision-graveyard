@@ -15,8 +15,8 @@ $aria = fn(string $f) => isset($errors[$f]) ? ' aria-invalid="true" aria-describ
       aria-labelledby="<?= $isEdit ? 'modal-title' : 'bury-title' ?>"<?= $oob ? ' hx-swap-oob="true"' : '' ?>
       hx-post="decisions.php"
       hx-sync="this:drop" hx-disable="find button[type=submit]" hx-status:422="swap:outerHTML"
-      <?php if ($isEdit): ?>hx-target="#card-<?= (int) $id ?>" hx-swap="outerHTML"
-      <?php else: ?>hx-target="#results" hx-swap="outerHTML" hx-include="#sort-select"<?php endif; ?>>
+      <?php if ($isEdit): ?>hx-target="#card-<?= (int) $id ?>" hx-swap="outerMorph"
+      <?php else: ?>hx-target="#results" hx-swap="outerMorph transition:true" hx-include="#sort-select"<?php endif; ?>>
     <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
     <input type="hidden" name="action" value="<?= $isEdit ? 'update' : 'create' ?>">
     <?php if ($isEdit): ?><input type="hidden" name="id" value="<?= (int) $id ?>"><?php endif; ?>

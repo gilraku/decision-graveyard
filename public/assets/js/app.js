@@ -6,60 +6,7 @@
   const announcer = document.getElementById('announcer');
   const canPopover = Object.hasOwn(HTMLElement.prototype, 'popover');
 
-  let supportsDisplayTransition;
-  function canTransitionDisplay() {
-    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
-    if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
-      return false;
-    }
-    const probe = document.createElement('div');
-    probe.style.setProperty('transition', 'display 1s allow-discrete', 'important');
-    probe.style.display = 'block';
-    document.body.appendChild(probe);
-    getComputedStyle(probe).display;
-    probe.style.display = 'none';
-    supportsDisplayTransition = getComputedStyle(probe).display === 'block';
-    probe.remove();
-    return supportsDisplayTransition;
-  }
-
-  function supportsTopLayerExit() {
-    return Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay());
-  }
-
-  async function waitAnimations(el, timeoutMs = 1000) {
-    const anims = el.getAnimations?.({ subtree: true }) || [];
-    if (!anims.length) return;
-    await Promise.race([
-      Promise.allSettled(anims.map((a) => a.finished)),
-      new Promise((r) => setTimeout(r, timeoutMs)),
-    ]);
-  }
-
-  async function closeTopLayer(el) {
-    if (!el) return;
-    const isDialog = el instanceof HTMLDialogElement;
-    if (isDialog && !el.open) return;
-    if (!isDialog && canPopover && !el.matches(':popover-open')) return;
-    if (!isDialog && !canPopover && !el.classList.contains('is-visible')) return;
-
-    if (!supportsTopLayerExit()) {
-      el.setAttribute('data-closing', '');
-      await waitAnimations(el);
-      if (!el.hasAttribute('data-closing')) return;
-      el.removeAttribute('data-closing');
-    }
-
-    if (isDialog) {
-      if (el.open) el.close();
-    } else if (canPopover) {
-      if (el.matches(':popover-open')) el.hidePopover();
-    } else {
-      el.classList.remove('is-visible');
-    }
-  }
-
-  function announce(message) {
+  const announce = (message) => {
     if (!message) return;
     if (typeof document.ariaNotify === 'function') {
       document.ariaNotify(message);
@@ -67,40 +14,46 @@
     }
     announcer.textContent = '';
     requestAnimationFrame(() => { announcer.textContent = message; });
-  }
+  };
 
   let toastTimer;
   let pendingToast = null;
   let modalClosing = false;
   let lastFocusBeforeToast = null;
 
-  function scheduleToastHide() {
+  const hideToast = () => {
+    clearTimeout(toastTimer);
+    if (canPopover) {
+      if (toastEl.matches(':popover-open')) toastEl.hidePopover();
+    } else {
+      toastEl.classList.remove('is-visible');
+    }
+  };
+
+  const scheduleToastHide = () => {
     clearTimeout(toastTimer);
     if (toastEl.matches(':focus-within, :hover')) return;
     toastTimer = setTimeout(() => {
-      if (toastEl.matches(':focus-within, :hover')) return;
-      closeTopLayer(toastEl);
+      if (!toastEl.matches(':focus-within, :hover')) hideToast();
     }, 4000);
-  }
+  };
 
-  function showToast(message) {
+  const showToast = (message) => {
     if (!message) return;
     if (modalClosing) {
       pendingToast = message;
       return;
     }
     clearTimeout(toastTimer);
-    toastEl.removeAttribute('data-closing');
     toastTextEl.textContent = message;
     announce(message);
-
     if (canPopover) {
       if (!toastEl.matches(':popover-open')) toastEl.showPopover();
     } else {
       toastEl.classList.add('is-visible');
     }
     scheduleToastHide();
-  }
+  };
 
   toastEl.addEventListener('focusin', (e) => {
     clearTimeout(toastTimer);
@@ -115,32 +68,18 @@
   toastEl.addEventListener('pointerleave', scheduleToastHide);
 
   toastEl.addEventListener('toggle', (e) => {
-    if (e.newState === 'closed') {
-      clearTimeout(toastTimer);
-      toastEl.removeAttribute('data-closing');
-      if (document.activeElement === document.body || !document.activeElement) {
-        (lastFocusBeforeToast?.isConnected ? lastFocusBeforeToast : document.getElementById('main-content'))?.focus();
-      }
-      lastFocusBeforeToast = null;
+    if (e.newState !== 'closed') return;
+    clearTimeout(toastTimer);
+    if (document.activeElement === document.body || !document.activeElement) {
+      (lastFocusBeforeToast?.isConnected ? lastFocusBeforeToast : document.getElementById('main-content'))?.focus();
     }
+    lastFocusBeforeToast = null;
   });
 
   if (!canPopover) {
-    toastEl.querySelector('.toast__close')?.addEventListener('click', () => {
-      clearTimeout(toastTimer);
-      closeTopLayer(toastEl);
-    });
+    toastEl.querySelector('.toast__close')?.addEventListener('click', hideToast);
   }
-
   showToast(announcer.dataset.flash);
-
-  for (const d of [modal, confirmDlg]) {
-    d.addEventListener('cancel', (e) => {
-      if (supportsTopLayerExit()) return;
-      e.preventDefault();
-      closeTopLayer(d);
-    });
-  }
 
   if (!('closedBy' in HTMLDialogElement.prototype)) {
     const outside = (e, d) => {
@@ -150,30 +89,26 @@
     for (const d of document.querySelectorAll('dialog[closedby="any"]')) {
       let pressedOutside = false;
       d.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, d); });
-      d.addEventListener('pointerup', (e) => {
-        if (pressedOutside && outside(e, d)) closeTopLayer(d);
-      });
+      d.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e, d)) d.close(); });
     }
   }
 
   if (!('commandForElement' in HTMLButtonElement.prototype)) {
     document.addEventListener('click', (e) => {
       const btn = e.target.closest('button[commandfor][command="request-close"], button[commandfor][command="close"]');
-      if (!btn) return;
-      const target = document.getElementById(btn.getAttribute('commandfor'));
-      if (target instanceof HTMLDialogElement && target.open) closeTopLayer(target);
+      const target = btn && document.getElementById(btn.getAttribute('commandfor'));
+      if (target instanceof HTMLDialogElement && target.open) target.close();
     });
   }
 
   const openModal = () => {
     modalClosing = false;
-    modal.removeAttribute('data-closing');
     if (!modal.open) modal.showModal();
   };
   const closeModal = () => {
     if (!modal.open) return;
     modalClosing = true;
-    closeTopLayer(modal);
+    modal.close();
   };
 
   if (modal.hasAttribute('data-server-open')) {
@@ -194,19 +129,16 @@
     }
   });
 
-  function askConfirm(text) {
-    return new Promise((resolve) => {
-      document.getElementById('confirm-text').textContent = text;
+  const askConfirm = (text) => new Promise((resolve) => {
+    document.getElementById('confirm-text').textContent = text;
+    confirmDlg.returnValue = '';
+    confirmDlg.addEventListener('close', () => {
+      const ok = confirmDlg.returnValue === 'ok';
       confirmDlg.returnValue = '';
-      confirmDlg.removeAttribute('data-closing');
-      confirmDlg.addEventListener('close', () => {
-        const ok = confirmDlg.returnValue === 'ok';
-        confirmDlg.returnValue = '';
-        resolve(ok);
-      }, { once: true });
-      confirmDlg.showModal();
-    });
-  }
+      resolve(ok);
+    }, { once: true });
+    confirmDlg.showModal();
+  });
 
   document.body.addEventListener('htmx:confirm', (e) => {
     const question = e.detail.ctx?.confirm;
@@ -220,10 +152,7 @@
     if (el.matches(':user-invalid')) el.setAttribute('aria-invalid', 'true');
     else if (!el.closest('.field')?.querySelector('.field__error')) el.setAttribute('aria-invalid', 'false');
   };
-
-  const initValidation = (root = document) => {
-    root.querySelectorAll('input, select, textarea').forEach(syncAria);
-  };
+  const initValidation = (root = document) => root.querySelectorAll('input, select, textarea').forEach(syncAria);
   initValidation();
 
   const clearFieldError = (target) => {
@@ -243,53 +172,61 @@
 
   document.addEventListener('blur', (e) => syncAria(e.target), true);
   document.addEventListener('input', (e) => clearFieldError(e.target));
-  document.addEventListener('change', (e) => clearFieldError(e.target));
+  document.addEventListener('change', (e) => {
+    clearFieldError(e.target);
+    if (e.target?.id === 'sort-select' && !window.htmx) {
+      const view = e.target.dataset.view || 'graveyard';
+      location.assign(`index.php?view=${encodeURIComponent(view)}&sort=${encodeURIComponent(e.target.value)}`);
+    }
+  });
   document.addEventListener('invalid', (e) => syncAria(e.target), true);
   document.addEventListener('reset', (e) => {
-    if (!(e.target instanceof HTMLFormElement)) return;
-    setTimeout(() => initValidation(e.target));
-  }, true);
-
-  document.addEventListener('submit', (e) => {
-    if (e.target instanceof HTMLFormElement && e.target.classList.contains('htmx-request')) {
-      e.preventDefault();
-    }
+    if (e.target instanceof HTMLFormElement) setTimeout(() => initValidation(e.target));
   }, true);
 
   document.addEventListener('htmx:before:request', (e) => {
-    const form = e.detail.ctx?.sourceElement?.closest?.('form');
-    if (form) form.setAttribute('aria-busy', 'true');
+    e.detail.ctx?.sourceElement?.closest?.('form')?.setAttribute('aria-busy', 'true');
   });
   document.addEventListener('htmx:finally:request', (e) => {
-    const form = e.detail.ctx?.sourceElement?.closest?.('form');
-    if (form) form.removeAttribute('aria-busy');
+    e.detail.ctx?.sourceElement?.closest?.('form')?.removeAttribute('aria-busy');
   });
 
   document.addEventListener('htmx:before:swap', (e) => {
-    const ctx = e.detail.ctx;
-    const target = ctx?.target;
-    if (target?.classList?.contains('card') && target.contains(document.activeElement)) {
-      const sibling = target.nextElementSibling?.classList.contains('card')
-        ? target.nextElementSibling
-        : target.previousElementSibling?.classList.contains('card')
-          ? target.previousElementSibling
-          : null;
-      const focusTarget = sibling
-        ? sibling.querySelector('button, a[href]')
-        : document.getElementById('yard-title');
-      ctx?.sourceElement?.addEventListener('htmx:finally:swap', () => {
-        if (document.activeElement === document.body || !document.activeElement) {
-          (focusTarget?.isConnected ? focusTarget : document.getElementById('yard-title'))?.focus();
-        }
-      }, { once: true });
-    }
+    const { target, sourceElement } = e.detail.ctx || {};
+    if (!target?.classList?.contains('card') || !target.contains(document.activeElement)) return;
+    const sibling = target.nextElementSibling?.classList.contains('card')
+      ? target.nextElementSibling
+      : target.previousElementSibling?.classList.contains('card')
+        ? target.previousElementSibling
+        : null;
+    const focusTarget = sibling?.querySelector('button, a[href]') || document.getElementById('yard-title');
+    sourceElement?.addEventListener('htmx:finally:swap', () => {
+      if (document.activeElement === document.body || !document.activeElement) {
+        (focusTarget?.isConnected ? focusTarget : document.getElementById('yard-title'))?.focus();
+      }
+    }, { once: true });
   });
+
+  const syncNav = () => {
+    const view = new URLSearchParams(location.search).get('view') || 'graveyard';
+    for (const a of document.querySelectorAll('#site-nav a')) {
+      const active = (new URL(a.href).searchParams.get('view') || 'graveyard') === view;
+      a.classList.toggle('is-active', active);
+      if (active) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    }
+  };
 
   document.body.addEventListener('closeModal', closeModal);
   document.body.addEventListener('toast', (e) => showToast(e.detail.value));
 
   document.addEventListener('htmx:after:swap', (e) => {
     const ctx = e.detail.ctx;
+    if (ctx?.target?.id === 'main-content') {
+      syncNav();
+      initValidation(ctx.target);
+      if (ctx.request?.headers?.['HX-Boosted'] === 'true') window.scrollTo(0, 0);
+    }
     if (ctx?.target?.id === 'modal-body') {
       initValidation(modal);
       openModal();
@@ -304,23 +241,13 @@
     if (buryForm) initValidation(buryForm);
 
     if (ctx?.sourceElement?.id === 'sort-select') {
-      const sel = ctx.sourceElement;
-      const optLabel = sel.selectedOptions?.[0]?.textContent?.trim();
+      const optLabel = ctx.sourceElement.selectedOptions?.[0]?.textContent?.trim();
       const countText = document.getElementById('count-badge')?.textContent?.trim();
-      if (optLabel) {
-        announce(`Diurutkan berdasarkan ${optLabel}${countText ? `, ${countText}` : ''}.`);
-      }
+      if (optLabel) announce(`Diurutkan berdasarkan ${optLabel}${countText ? `, ${countText}` : ''}.`);
     }
 
     for (const card of document.querySelectorAll('.card.is-new')) {
       if (card.getAnimations?.().length === 0) card.classList.remove('is-new');
-    }
-  });
-
-  document.addEventListener('change', (e) => {
-    if (e.target?.id === 'sort-select' && !window.htmx) {
-      const view = e.target.dataset.view || 'graveyard';
-      location.assign(`index.php?view=${encodeURIComponent(view)}&sort=${encodeURIComponent(e.target.value)}`);
     }
   });
 
@@ -331,15 +258,14 @@
   document.addEventListener('htmx:response:error', (e) => {
     const status = e.detail.ctx?.response?.status;
     if (status === 422) return;
-    if (status === 419) {
-      showToast('Sesi kedaluwarsa. Muat ulang halaman, lalu coba lagi.');
-    } else if (status === 404) {
-      showToast('Nisan tidak ditemukan. Mungkin sudah dihapus.');
-    } else if (status >= 500) {
-      showToast('Terjadi gangguan pada server. Coba beberapa saat lagi.');
-    } else {
-      showToast('Server menolak permintaan. Muat ulang halaman, lalu coba lagi.');
-    }
+    const msg = status === 419
+      ? 'Sesi kedaluwarsa. Muat ulang halaman, lalu coba lagi.'
+      : status === 404
+        ? 'Nisan tidak ditemukan. Mungkin sudah dihapus.'
+        : status >= 500
+          ? 'Terjadi gangguan pada server. Coba beberapa saat lagi.'
+          : 'Server menolak permintaan. Muat ulang halaman, lalu coba lagi.';
+    showToast(msg);
   });
   document.addEventListener('htmx:error', () => {
     showToast('Tidak bisa terhubung ke server. Periksa koneksi, lalu coba lagi.');
