@@ -1072,16 +1072,24 @@ form.htmx-request .btn[type="submit"]::after {
   }
 
   .nav ul {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .nav a {
+    display: flex;
     justify-content: center;
+    padding-inline: 6px;
   }
 
   .brand {
-    gap: 10px;
+    align-items: center;
+    gap: 12px;
     padding-top: 6px;
   }
 
   .brand__stone {
-    width: 82px;
+    width: 72px;
   }
 
   .brand__title {
@@ -1089,7 +1097,7 @@ form.htmx-request .btn[type="submit"]::after {
   }
 
   .brand__text {
-    padding-bottom: 22px;
+    padding-bottom: 18px;
   }
 
   .brand__tagline {
@@ -1125,12 +1133,42 @@ form.htmx-request .btn[type="submit"]::after {
   }
 
   .card {
-    grid-template-columns: 104px 1fr;
-    padding-right: 14px;
+    grid-template-columns: 76px 1fr;
+    grid-template-rows: auto;
+    grid-template-areas: "stone title" "stone dates" "cause cause" "actions actions";
+    gap: 0 14px;
+    padding: 14px;
+  }
+
+  .card__body {
+    display: contents;
+  }
+
+  .tombstone {
+    grid-area: stone;
   }
 
   .card__title {
+    grid-area: title;
+    align-self: end;
     font-size: 1.35rem;
+  }
+
+  .card__dates {
+    grid-area: dates;
+  }
+
+  .card__cause {
+    grid-area: cause;
+  }
+
+  .card__actions {
+    grid-area: actions;
+    justify-content: space-between;
+  }
+
+  .sep {
+    display: none;
   }
 
   .about__grid {
@@ -1143,12 +1181,25 @@ form.htmx-request .btn[type="submit"]::after {
 }
 
 @media (max-width: 360px) {
-  .card__actions {
-    gap: 6px 14px;
+  .card {
+    padding: 12px;
   }
 
-  .sep {
-    display: none;
+  .section-title {
+    font-size: 1.45rem;
+  }
+
+  .yard__head {
+    gap: 12px 14px;
+  }
+
+  .card__dates {
+    font-size: .85rem;
+  }
+
+  .link-btn {
+    font-size: .82rem;
+    gap: 3px;
   }
 
   .modal {
