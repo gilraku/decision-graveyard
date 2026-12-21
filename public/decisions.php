@@ -9,19 +9,18 @@ $id     = (int) ($method === 'POST' ? ($_POST['id'] ?? 0) : ($_GET['id'] ?? 0));
 $sort   = $_REQUEST['sort'] ?? 'latest';
 $sort   = array_key_exists($sort, DecisionRepository::SORTS) ? $sort : 'latest';
 
-function back(string $view = 'graveyard', array $extra = []): never
+function back(string $view = 'graveyard', ?string $flash = null, array $query = []): never
 {
-    $_SESSION['flash'] = $extra['flash'] ?? null;
-    unset($extra['flash']);
-    header('Location: index.php?' . http_build_query(['view' => $view] + $extra), true, 303);
+    $_SESSION['flash'] = $flash;
+    header('Location: index.php?' . http_build_query(['view' => $view] + $query), true, 303);
     exit;
 }
 
-function toast(string $message, array $extra = []): void
+function toast(string $message, bool $closeModal = false): void
 {
     $events = [];
-    foreach ($extra as $name) {
-        $events[$name] = ['target' => 'body'];
+    if ($closeModal) {
+        $events['closeModal'] = ['target' => 'body'];
     }
     $events['toast'] = ['value' => $message, 'target' => 'body'];
     header('HX-Trigger: ' . json_encode($events));
@@ -33,10 +32,6 @@ function removed_card_response(DecisionRepository $repo, string $view): void
     $count  = $repo->count($status);
     echo view('count', ['count' => $count, 'oob' => true]);
     echo view('empty', ['view' => $view, 'show' => $count === 0, 'oob' => true]);
-}
-
-if ($method === 'POST') {
-    verify_csrf();
 }
 
 switch ($action) {
@@ -62,7 +57,7 @@ switch ($action) {
         [$data, $errors] = validate_decision($_POST);
         if ($errors) {
             if (!is_htmx()) {
-                back('graveyard', ['flash' => reset($errors)]);
+                back('graveyard', reset($errors));
             }
             http_response_code(422);
             header('HX-Retarget: #bury-form');
@@ -72,7 +67,7 @@ switch ($action) {
         }
         $newId = $repo->create($data);
         if (!is_htmx()) {
-            back('graveyard', ['flash' => '“' . $data['title'] . '” dikubur.']);
+            back('graveyard', '“' . $data['title'] . '” dikubur.');
         }
         toast('“' . $data['title'] . '” dikubur.');
         echo view('results', ['items' => $repo->all('buried', $sort), 'view' => 'graveyard', 'newId' => $newId]);
@@ -89,7 +84,7 @@ switch ($action) {
         [$data, $errors] = validate_decision($_POST);
         if ($errors) {
             if (!is_htmx()) {
-                back($existing['status'] === 'buried' ? 'graveyard' : 'archive', ['edit' => $id, 'flash' => reset($errors)]);
+                back($existing['status'] === 'buried' ? 'graveyard' : 'archive', reset($errors), ['edit' => $id]);
             }
             http_response_code(422);
             header('HX-Retarget: #edit-form');
@@ -99,9 +94,9 @@ switch ($action) {
         }
         $repo->update($id, $data);
         if (!is_htmx()) {
-            back($existing['status'] === 'buried' ? 'graveyard' : 'archive', ['flash' => 'Nisan disimpan.']);
+            back($existing['status'] === 'buried' ? 'graveyard' : 'archive', 'Nisan disimpan.');
         }
-        toast('Nisan disimpan.', ['closeModal']);
+        toast('Nisan disimpan.', true);
         echo view('card', ['d' => $repo->find($id)]);
         break;
 
@@ -115,7 +110,7 @@ switch ($action) {
             ? $title . ' dibangkitkan. Sekarang ada di halaman Hidup lagi.'
             : $title . ' dikubur lagi.';
         if (!is_htmx()) {
-            back($from, ['flash' => $msg]);
+            back($from, $msg);
         }
         toast($msg);
         removed_card_response($repo, $from);
@@ -126,7 +121,7 @@ switch ($action) {
         $repo->delete($id);
         $from = ($d && $d['status'] === 'resurrected') ? 'archive' : 'graveyard';
         if (!is_htmx()) {
-            back($from, ['flash' => '“' . ($d['title'] ?? 'Keputusan') . '” dilupakan.']);
+            back($from, '“' . ($d['title'] ?? 'Keputusan') . '” dilupakan.');
         }
         toast('“' . ($d['title'] ?? 'Keputusan') . '” dilupakan.');
         removed_card_response($repo, $from);

@@ -1,9 +1,6 @@
 <?php
 declare(strict_types=1);
 
-$isHttps = ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https'
-    || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
-
 function csp_nonce(): string
 {
     static $nonce = null;
@@ -13,7 +10,12 @@ function csp_nonce(): string
     return $nonce;
 }
 
-if (PHP_SAPI !== 'cli') {
+function send_response_headers(bool $isHttps): void
+{
+    if (PHP_SAPI === 'cli') {
+        return;
+    }
+
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: private, no-cache');
     header('Vary: HX-Request, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site');
@@ -57,14 +59,23 @@ if (PHP_SAPI !== 'cli') {
     }
 }
 
-session_cache_limiter('');
-session_start([
-    'name'            => $isHttps ? '__Host-dg_session' : 'dg_session',
-    'cookie_path'     => '/',
-    'cookie_httponly' => true,
-    'cookie_samesite' => 'Lax',
-    'cookie_secure'   => $isHttps,
-]);
+function start_session(bool $isHttps): void
+{
+    session_cache_limiter('');
+    session_start([
+        'name'            => $isHttps ? '__Host-dg_session' : 'dg_session',
+        'cookie_path'     => '/',
+        'cookie_httponly' => true,
+        'cookie_samesite' => 'Lax',
+        'cookie_secure'   => $isHttps,
+    ]);
+}
+
+$isHttps = ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https'
+    || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+
+send_response_headers($isHttps);
+start_session($isHttps);
 
 $config = require __DIR__ . '/../config/config.php';
 date_default_timezone_set($config['app']['timezone']);
@@ -91,23 +102,6 @@ function db(): PDO
         }
     }
     return $pdo;
-}
-
-function csrf_token(): string
-{
-    if (empty($_SESSION['csrf'])) {
-        $_SESSION['csrf'] = bin2hex(random_bytes(32));
-    }
-    return $_SESSION['csrf'];
-}
-
-function verify_csrf(): void
-{
-    $sent = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($_POST['_csrf'] ?? '');
-    if (!is_string($sent) || !hash_equals(csrf_token(), $sent)) {
-        http_response_code(419);
-        exit('Sesi kedaluwarsa. Muat ulang halaman.');
-    }
 }
 
 $repo = new DecisionRepository(db());

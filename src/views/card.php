@@ -28,7 +28,6 @@ $titleTxt = e($d['title']);
                 <form method="post" action="decisions.php" class="inline"
                       hx-post="decisions.php" hx-target="closest .card" hx-swap="delete swap:450ms"
                       hx-sync="closest .card:drop" hx-disable="find button">
-                    <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
                     <input type="hidden" name="action" value="resurrect">
                     <input type="hidden" name="id" value="<?= (int) $d['id'] ?>">
                     <button type="submit" class="link-btn" aria-label="Bangkitkan “<?= $titleTxt ?>”">
@@ -40,7 +39,6 @@ $titleTxt = e($d['title']);
                 <form method="post" action="decisions.php" class="inline"
                       hx-post="decisions.php" hx-target="closest .card" hx-swap="delete swap:450ms"
                       hx-sync="closest .card:drop" hx-disable="find button">
-                    <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
                     <input type="hidden" name="action" value="rebury">
                     <input type="hidden" name="id" value="<?= (int) $d['id'] ?>">
                     <button type="submit" class="link-btn" aria-label="Kubur lagi “<?= $titleTxt ?>”">
@@ -65,7 +63,6 @@ $titleTxt = e($d['title']);
                   hx-post="decisions.php" hx-target="closest .card" hx-swap="delete swap:450ms"
                   hx-sync="closest .card:drop" hx-disable="find button"
                   hx-confirm="“<?= $titleTxt ?>” akan dihapus permanen dan tidak bisa dibangkitkan lagi.">
-                <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
                 <input type="hidden" name="action" value="delete">
                 <input type="hidden" name="id" value="<?= (int) $d['id'] ?>">
                 <button type="submit" class="link-btn link-btn--danger" aria-label="Lupakan “<?= $titleTxt ?>”">

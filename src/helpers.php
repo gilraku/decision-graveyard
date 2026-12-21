@@ -99,6 +99,26 @@ function is_htmx(): bool
     return isset($_SERVER['HTTP_HX_REQUEST']);
 }
 
+/** @return array{date: string, error: ?string} */
+function parse_decision_month(string $value, string $label): array
+{
+    $today = date('Y-m-01');
+
+    if ($value === '') {
+        return ['date' => $today, 'error' => null];
+    }
+
+    if (!preg_match('/^(\d{4})-(\d{2})$/', $value, $matches)
+        || !checkdate((int) $matches[2], 1, (int) $matches[1])) {
+        return ['date' => $today, 'error' => "Pilih bulan dan tahun $label."];
+    }
+
+    $date = "{$matches[1]}-{$matches[2]}-01";
+    $error = $date > $today ? "Bulan $label tidak boleh setelah bulan ini." : null;
+
+    return ['date' => $date, 'error' => $error];
+}
+
 function validate_decision(array $in): array
 {
     $title    = trim((string) ($in['title'] ?? ''));
@@ -128,22 +148,16 @@ function validate_decision(array $in): array
         $category = 'rip';
     }
 
-    $toDate = function (string $v, string $key, string $nama) use (&$errors): string {
-        if ($v === '') {
-            return date('Y-m-01');
-        }
-        if (preg_match('/^(\d{4})-(\d{2})$/', $v, $m) && checkdate((int) $m[2], 1, (int) $m[1])) {
-            $date = "{$m[1]}-{$m[2]}-01";
-            if ($date > date('Y-m-01')) {
-                $errors[$key] = "Bulan $nama tidak boleh setelah bulan ini.";
-            }
-            return $date;
-        }
-        $errors[$key] = "Pilih bulan dan tahun $nama.";
-        return date('Y-m-01');
-    };
-    $bornOn = $toDate($born, 'born_on', 'mulai');
-    $diedOn = $toDate($died, 'died_on', 'berhenti');
+    $bornResult = parse_decision_month($born, 'mulai');
+    $diedResult = parse_decision_month($died, 'berhenti');
+    $bornOn = $bornResult['date'];
+    $diedOn = $diedResult['date'];
+    if ($bornResult['error'] !== null) {
+        $errors['born_on'] = $bornResult['error'];
+    }
+    if ($diedResult['error'] !== null) {
+        $errors['died_on'] = $diedResult['error'];
+    }
     if (!isset($errors['born_on']) && !isset($errors['died_on']) && $diedOn < $bornOn) {
         $errors['died_on'] = 'Bulan berhenti tidak boleh sebelum bulan mulai.';
     }

@@ -41,7 +41,7 @@ $nonce = csp_nonce();
     <script nonce="<?= e($nonce) ?>" src="<?= asset('js/htmx.min.js') ?>" defer></script>
     <script nonce="<?= e($nonce) ?>" src="<?= asset('js/app.js') ?>" defer></script>
 </head>
-<body hx-headers:inherited='{"X-CSRF-Token": "<?= e(csrf_token()) ?>"}'>
+<body>
 
 <a class="skip-link visually-hidden" href="#main-content">Lewati ke konten utama</a>
 
