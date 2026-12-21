@@ -81,9 +81,8 @@ function month_label(?string $date): string
     if (!$date) {
         return '—';
     }
-    $bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     $d = new DateTimeImmutable($date);
-    return $bulan[(int) $d->format('n') - 1] . ' ' . $d->format('Y');
+    return substr(BULAN[(int) $d->format('n') - 1], 0, 3) . ' ' . $d->format('Y');
 }
 
 function view(string $name, array $vars = []): string
@@ -124,11 +123,8 @@ function validate_decision(array $in): array
     $title    = trim((string) ($in['title'] ?? ''));
     $cause    = trim((string) ($in['cause_of_death'] ?? ''));
     $category = (string) ($in['category'] ?? 'rip');
-    $ym = fn(string $f) => isset($in[$f . '_month'], $in[$f . '_year'])
-        ? trim((string) $in[$f . '_year']) . '-' . trim((string) $in[$f . '_month'])
-        : trim((string) ($in[$f . '_on'] ?? ''));
-    $born = $ym('born');
-    $died = $ym('died');
+    $born     = ($in['born_year'] ?? '') . '-' . ($in['born_month'] ?? '');
+    $died     = ($in['died_year'] ?? '') . '-' . ($in['died_month'] ?? '');
 
     $errors = [];
 

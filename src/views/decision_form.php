@@ -65,7 +65,7 @@ $aria = fn(string $f) => isset($errors[$f]) ? ' aria-invalid="true" aria-describ
 
     <div class="field field--submit">
         <?php if ($isEdit): ?>
-            <button type="button" class="btn btn--ghost" commandfor="modal" command="request-close">Batal</button>
+            <button type="button" class="btn btn--ghost" data-close-modal>Batal</button>
             <button type="submit" class="btn">Simpan nisan</button>
         <?php else: ?>
             <button type="submit" class="btn">

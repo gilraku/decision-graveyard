@@ -109,7 +109,7 @@ switch ($action) {
     case 'resurrect':
     case 'rebury':
         $d = $repo->find($id);
-        $repo->setStatus($id, $action === 'resurrect' ? 'resurrected' : 'buried');
+        $action === 'resurrect' ? $repo->resurrect($id) : $repo->rebury($id);
         $from  = $action === 'resurrect' ? 'graveyard' : 'archive';
         $title = '“' . ($d['title'] ?? 'Keputusan') . '”';
         $msg   = $action === 'resurrect'

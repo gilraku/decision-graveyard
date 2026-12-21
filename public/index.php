@@ -151,7 +151,7 @@ $pageTitles = [
 </footer>
 
 <dialog class="modal" id="modal" aria-labelledby="modal-title" closedby="any"<?= $editItem ? ' open data-server-open' : '' ?>>
-    <button class="modal__close" type="button" commandfor="modal" command="request-close" aria-label="Tutup">&times;</button>
+    <button class="modal__close" type="button" data-close-modal aria-label="Tutup">&times;</button>
     <div id="modal-body">
         <?php if ($editItem): ?>
             <h1 class="modal__title" id="modal-title">Ubah nisan</h1>
@@ -171,12 +171,11 @@ $pageTitles = [
 </dialog>
 
 <div class="toast-region" role="region" aria-label="Notifikasi">
-    <div class="toast" id="toast" popover="manual">
+    <div class="toast" id="toast" popover="manual" role="status" data-flash="<?= $flash ? e($flash) : '' ?>">
         <span class="toast__text" id="toast-text"></span>
         <button type="button" class="toast__close" popovertarget="toast" popovertargetaction="hide" aria-label="Tutup notifikasi">&times;</button>
     </div>
 </div>
-<div class="visually-hidden" id="announcer" role="status" aria-live="polite" data-flash="<?= $flash ? e($flash) : '' ?>"></div>
 
 </body>
 </html>

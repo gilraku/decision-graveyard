@@ -70,21 +70,26 @@ final class DecisionRepository
         return $stmt->rowCount() > 0;
     }
 
-    public function setStatus(int $id, string $status): bool
+    public function resurrect(int $id): void
     {
         $stmt = $this->pdo->prepare(
             "UPDATE decisions
-                SET status = :status,
-                    resurrected_at = CASE WHEN :status2 = 'resurrected' THEN NOW() ELSE NULL END,
-                    buried_at      = CASE WHEN :status3 = 'buried' THEN NOW() ELSE buried_at END,
-                    died_on        = CASE WHEN :status4 = 'buried'
-                                          THEN GREATEST(born_on, date_trunc('month', CURRENT_DATE)::date)
-                                          ELSE died_on END,
-                    updated_at     = NOW()
+                SET status = 'resurrected', resurrected_at = NOW(), updated_at = NOW()
               WHERE id = :id"
         );
-        $stmt->execute(['id' => $id, 'status' => $status, 'status2' => $status, 'status3' => $status, 'status4' => $status]);
-        return $stmt->rowCount() > 0;
+        $stmt->execute(['id' => $id]);
+    }
+
+    public function rebury(int $id): void
+    {
+        $stmt = $this->pdo->prepare(
+            "UPDATE decisions
+                SET status = 'buried', resurrected_at = NULL, buried_at = NOW(),
+                    died_on = GREATEST(born_on, date_trunc('month', CURRENT_DATE)::date),
+                    updated_at = NOW()
+              WHERE id = :id"
+        );
+        $stmt->execute(['id' => $id]);
     }
 
     public function delete(int $id): bool

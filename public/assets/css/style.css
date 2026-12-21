@@ -928,13 +928,13 @@ form.htmx-request .btn[type="submit"]::after {
   z-index: 50;
 }
 
-.toast:is(:popover-open, .is-visible) {
+.toast:popover-open {
   display: flex;
   opacity: 1;
 }
 
 @starting-style {
-  .toast:is(:popover-open, .is-visible) {
+  .toast:popover-open {
     opacity: 0;
   }
 }
@@ -944,12 +944,12 @@ form.htmx-request .btn[type="submit"]::after {
     transform: translate(-50%, 30px);
   }
 
-  .toast:is(:popover-open, .is-visible) {
+  .toast:popover-open {
     transform: translate(-50%, 0);
   }
 
   @starting-style {
-    .toast:is(:popover-open, .is-visible) {
+    .toast:popover-open {
       transform: translate(-50%, 30px);
     }
   }
