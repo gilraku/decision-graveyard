@@ -23,7 +23,6 @@ $pageTitles = [
     'archive'   => 'Hidup lagi | Decision Graveyard',
     'about'     => 'Tentang | Decision Graveyard',
 ];
-$nonce = csp_nonce();
 ?>
 <!doctype html>
 <html lang="id">
@@ -31,15 +30,15 @@ $nonce = csp_nonce();
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($pageTitles[$view]) ?></title>
-    <meta name="htmx-config" content='<?= e(json_encode(['noSwap' => [204, 304, '4xx', '5xx'], 'inlineScriptNonce' => $nonce, 'includeIndicatorCSS' => false])) ?>'>
+    <meta name="htmx-config" content='<?= e(json_encode(['noSwap' => [204, 304, '4xx', '5xx'], 'includeIndicatorCSS' => false])) ?>'>
     <meta name="description" content="Tempat istirahat rencana yang hampir jadi.">
     <link rel="icon" href="<?= asset('img/tombstone-rip.webp') ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= asset('css/style.css') ?>">
-    <script nonce="<?= e($nonce) ?>" src="<?= asset('js/htmx.min.js') ?>" defer></script>
-    <script nonce="<?= e($nonce) ?>" src="<?= asset('js/app.js') ?>" defer></script>
+    <script src="<?= asset('js/htmx.min.js') ?>" defer></script>
+    <script src="<?= asset('js/app.js') ?>" defer></script>
 </head>
 <body>
 

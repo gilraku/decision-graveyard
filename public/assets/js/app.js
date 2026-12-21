@@ -261,13 +261,11 @@
   document.addEventListener('htmx:response:error', (e) => {
     const status = e.detail.ctx?.response?.status;
     if (status === 422) return;
-    const msg = status === 419
-      ? 'Sesi kedaluwarsa. Muat ulang halaman, lalu coba lagi.'
-      : status === 404
-        ? 'Nisan tidak ditemukan. Mungkin sudah dihapus.'
-        : status >= 500
-          ? 'Terjadi gangguan pada server. Coba beberapa saat lagi.'
-          : 'Server menolak permintaan. Muat ulang halaman, lalu coba lagi.';
+    const msg = status === 404
+      ? 'Nisan tidak ditemukan. Mungkin sudah dihapus.'
+      : status >= 500
+        ? 'Terjadi gangguan pada server. Coba beberapa saat lagi.'
+        : 'Server menolak permintaan. Muat ulang halaman, lalu coba lagi.';
     showToast(msg);
   });
   document.addEventListener('htmx:error', () => {
