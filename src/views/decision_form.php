@@ -43,24 +43,24 @@ $aria = fn(string $f) => isset($errors[$f]) ? ' aria-invalid="true" aria-describ
         </select>
     </div>
 
-    <?php foreach (['born' => 'mulai', 'died' => 'berhenti'] as $f => $suffix):
-        [$selY, $selM] = [(int) substr($ym($f . '_on'), 0, 4), substr($ym($f . '_on'), 5, 2)]; ?>
-    <fieldset class="field field--<?= $f ?>">
-        <legend>Bulan <?= $suffix ?></legend>
-        <div class="born-pair">
-            <select id="<?= $p . $f ?>" name="<?= $f ?>_month" aria-label="Bulan <?= $suffix ?>"<?= $aria($f . '_on') ?>>
-                <?php foreach (BULAN as $i => $nama): $val = sprintf('%02d', $i + 1); ?>
-                    <option value="<?= $val ?>"<?= $selM === $val ? ' selected' : '' ?>><?= $nama ?></option>
-                <?php endforeach; ?>
-            </select>
-            <select id="<?= $p . $f ?>-year" name="<?= $f ?>_year" aria-label="Tahun <?= $suffix ?>"<?= $aria($f . '_on') ?>>
-                <?php foreach ($years as $y): ?>
-                    <option value="<?= $y ?>"<?= $selY === $y ? ' selected' : '' ?>><?= $y ?></option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        <?= $err($f . '_on') ?>
-    </fieldset>
+    <?php foreach (['born' => 'mulai', 'died' => 'berhenti'] as $f => $suffix): ?>
+        <?php [$selY, $selM] = [(int) substr($ym($f . '_on'), 0, 4), substr($ym($f . '_on'), 5, 2)]; ?>
+        <fieldset class="field field--<?= $f ?>">
+            <legend>Bulan <?= $suffix ?></legend>
+            <div class="born-pair">
+                <select id="<?= $p . $f ?>" name="<?= $f ?>_month" aria-label="Bulan <?= $suffix ?>"<?= $aria($f . '_on') ?>>
+                    <?php foreach (BULAN as $i => $nama): $val = sprintf('%02d', $i + 1); ?>
+                        <option value="<?= $val ?>"<?= $selM === $val ? ' selected' : '' ?>><?= $nama ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <select id="<?= $p . $f ?>-year" name="<?= $f ?>_year" aria-label="Tahun <?= $suffix ?>"<?= $aria($f . '_on') ?>>
+                    <?php foreach ($years as $y): ?>
+                        <option value="<?= $y ?>"<?= $selY === $y ? ' selected' : '' ?>><?= $y ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <?= $err($f . '_on') ?>
+        </fieldset>
     <?php endforeach; ?>
 
     <div class="field field--submit">
