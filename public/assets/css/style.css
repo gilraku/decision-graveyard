@@ -918,6 +918,7 @@ form.htmx-request .btn[type="submit"]::after {
   padding: 10px 12px 10px 18px;
   border-radius: 3px;
   border-left: 5px solid var(--accent);
+  width: max-content;
   max-width: calc(100dvw - 32px);
   opacity: 0;
   transform: translate(-50%, 0);
@@ -1148,6 +1149,15 @@ form.htmx-request .btn[type="submit"]::after {
 
   .sep {
     display: none;
+  }
+
+  .modal {
+    padding: 24px 16px 20px;
+  }
+
+  .born-pair select {
+    padding-right: 30px;
+    background-position: right 8px center;
   }
 }
 
