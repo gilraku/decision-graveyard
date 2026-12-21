@@ -9,6 +9,12 @@ $id     = (int) ($method === 'POST' ? ($_POST['id'] ?? 0) : ($_GET['id'] ?? 0));
 $sort   = $_REQUEST['sort'] ?? 'latest';
 $sort   = array_key_exists($sort, DecisionRepository::SORTS) ? $sort : 'latest';
 
+if ($method !== 'POST' && !in_array($action, ['list', 'edit'], true)) {
+    http_response_code(405);
+    header('Allow: POST');
+    exit('Aksi ini hanya bisa lewat form.');
+}
+
 function back(string $view = 'graveyard', ?string $flash = null, array $query = []): never
 {
     $_SESSION['flash'] = $flash;
