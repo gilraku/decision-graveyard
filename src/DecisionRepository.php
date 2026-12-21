@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 final class DecisionRepository
@@ -6,11 +7,13 @@ final class DecisionRepository
     public const SORTS = [
         'latest' => ['label' => 'Terbaru', 'sql' => 'buried_at DESC, id DESC'],
         'oldest' => ['label' => 'Terlama', 'sql' => 'buried_at ASC, id ASC'],
-        'az'     => ['label' => 'A → Z',        'sql' => 'LOWER(title) ASC, id ASC'],
-        'za'     => ['label' => 'Z → A',        'sql' => 'LOWER(title) DESC, id DESC'],
+        'az'     => ['label' => 'A → Z',   'sql' => 'LOWER(title) ASC, id ASC'],
+        'za'     => ['label' => 'Z → A',   'sql' => 'LOWER(title) DESC, id DESC'],
     ];
 
-    public function __construct(private PDO $pdo) {}
+    public function __construct(private PDO $pdo)
+    {
+    }
 
     public function all(string $status, string $sort = 'latest'): array
     {

@@ -36,10 +36,14 @@
     e.preventDefault();
     document.getElementById('confirm-text').textContent = question;
     confirmDlg.returnValue = '';
-    confirmDlg.addEventListener('close', () => {
-      if (confirmDlg.returnValue === 'ok') e.detail.issueRequest();
-      else e.detail.dropRequest();
-    }, { once: true });
+    confirmDlg.addEventListener(
+      'close',
+      () => {
+        if (confirmDlg.returnValue === 'ok') e.detail.issueRequest();
+        else e.detail.dropRequest();
+      },
+      { once: true },
+    );
     confirmDlg.showModal();
   });
 
@@ -71,9 +75,11 @@
   document.addEventListener('htmx:response:error', (e) => {
     const status = e.detail.ctx?.response?.status;
     if (status === 422) return;
-    showToast(status === 404
-      ? 'Nisan tidak ditemukan. Mungkin sudah dihapus.'
-      : 'Terjadi gangguan. Muat ulang halaman, lalu coba lagi.');
+    showToast(
+      status === 404
+        ? 'Nisan tidak ditemukan. Mungkin sudah dihapus.'
+        : 'Terjadi gangguan. Muat ulang halaman, lalu coba lagi.',
+    );
   });
 
   document.addEventListener('htmx:error', () => {

@@ -1,4 +1,5 @@
 <?php
+
 $url = getenv('DATABASE_URL') ?: '';
 $u = $url !== '' ? (parse_url($url) ?: []) : [];
 

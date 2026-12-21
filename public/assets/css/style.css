@@ -11,7 +11,7 @@
   --line: 2px solid var(--ink);
   --radius: 6px;
   --wrap: 1400px;
-  --ease: cubic-bezier(.2, .8, .2, 1);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --target-size: 24px;
 }
 
@@ -93,7 +93,7 @@ a {
 .site-header__inner {
   display: grid;
   grid-template-columns: auto 1fr;
-  grid-template-areas: "brand nav" "brand scene";
+  grid-template-areas: 'brand nav' 'brand scene';
   gap: 8px 56px;
   align-items: start;
   min-height: 190px;
@@ -127,8 +127,8 @@ a {
   font-size: clamp(2.2rem, 1.2rem + 3.4vw, 3.9rem);
   font-size-adjust: from-font;
   line-height: 1;
-  letter-spacing: -.01em;
-  text-shadow: .5px .5px 0 var(--ink);
+  letter-spacing: -0.01em;
+  text-shadow: 0.5px 0.5px 0 var(--ink);
   white-space: nowrap;
 }
 
@@ -143,7 +143,7 @@ a {
 .brand__tagline {
   margin-top: 10px;
   font-size: 1.2rem;
-  letter-spacing: .02em;
+  letter-spacing: 0.02em;
 }
 
 .nav {
@@ -174,7 +174,9 @@ a {
   white-space: nowrap;
   padding: 6px 14px;
   border-radius: 3px;
-  transition: background .2s, color .2s;
+  transition:
+    background 0.2s,
+    color 0.2s;
 }
 
 .nav a:not(.is-active) {
@@ -227,7 +229,7 @@ a {
   right: 74%;
   top: 70px;
   width: 80px;
-  opacity: .45;
+  opacity: 0.45;
 }
 
 main {
@@ -242,7 +244,7 @@ main {
   text-wrap: balance;
   font-weight: 400;
   margin: 0;
-  letter-spacing: .01em;
+  letter-spacing: 0.01em;
 }
 
 .bury {
@@ -257,8 +259,8 @@ main {
   border: 1.5px solid var(--ink);
   border-radius: 2px;
   padding: 22px 24px;
-  background: rgba(255, 255, 255, .18);
-  box-shadow: 3px 3px 0 rgba(22, 21, 19, .08);
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: 3px 3px 0 rgba(22, 21, 19, 0.08);
 }
 
 .bury-form,
@@ -271,8 +273,8 @@ main {
 .bury-form {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-template-areas:
-    "title title cause cause"
-    "category born died submit";
+    'title title cause cause'
+    'category born died submit';
 }
 
 .bury-form .field--title {
@@ -333,7 +335,7 @@ main {
 .field label,
 .field legend {
   font-weight: 700;
-  font-size: .95rem;
+  font-size: 0.95rem;
 }
 
 .req {
@@ -357,18 +359,20 @@ fieldset.field legend {
   gap: 10px;
 }
 
-input[type="text"],
+input[type='text'],
 select {
   font: inherit;
   font-size: max(1rem, 1em);
   color: var(--ink);
-  background: rgba(255, 255, 255, .55);
+  background: rgba(255, 255, 255, 0.55);
   border: 1.5px solid var(--ink);
   border-radius: 2px;
   padding: 10px 14px;
   width: 100%;
   min-height: 46px;
-  transition: box-shadow .15s, background .15s;
+  transition:
+    box-shadow 0.15s,
+    background 0.15s;
 }
 
 input::placeholder {
@@ -386,20 +390,20 @@ select:focus:not(:focus-visible) {
   outline: none;
 }
 
-:is(input, select):is(:user-invalid, [aria-invalid="true"]) {
+:is(input, select):is(:user-invalid, [aria-invalid='true']) {
   border-color: var(--accent);
   box-shadow: 3px 3px 0 var(--accent);
 }
 
 .field__error {
   color: var(--accent);
-  font-size: .88rem;
+  font-size: 0.88rem;
   font-weight: 700;
 }
 
 .field__error::before {
-  content: "✝ ";
-  content: "✝ " / "";
+  content: '✝ ';
+  content: '✝ ' / '';
 }
 
 select {
@@ -427,7 +431,10 @@ select {
   padding: 10px 24px;
   min-height: 52px;
   cursor: pointer;
-  transition: transform .15s var(--ease), box-shadow .15s var(--ease), background .2s;
+  transition:
+    transform 0.15s var(--ease),
+    box-shadow 0.15s var(--ease),
+    background 0.2s;
   white-space: nowrap;
 }
 
@@ -480,14 +487,14 @@ select {
   padding: 8px 14px;
 }
 
-form.htmx-request .btn[type="submit"] {
-  opacity: .6;
+form.htmx-request .btn[type='submit'] {
+  opacity: 0.6;
   cursor: progress;
 }
 
-form.htmx-request .btn[type="submit"]::after {
-  content: "…";
-  content: "…" / "";
+form.htmx-request .btn[type='submit']::after {
+  content: '…';
+  content: '…' / '';
 }
 
 .yard__head {
@@ -499,8 +506,8 @@ form.htmx-request .btn[type="submit"]::after {
 }
 
 .badge {
-  font-size: .95rem;
-  background: rgba(22, 21, 19, .12);
+  font-size: 0.95rem;
+  background: rgba(22, 21, 19, 0.12);
   padding: 3px 10px;
   border-radius: 4px;
 }
@@ -533,8 +540,8 @@ form.htmx-request .btn[type="submit"]::after {
   border: var(--line);
   border-radius: var(--radius);
   padding: 16px 16px 14px 10px;
-  background: rgba(255, 255, 255, .22);
-  box-shadow: 2px 2px 0 rgba(22, 21, 19, .9);
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: 2px 2px 0 rgba(22, 21, 19, 0.9);
   position: relative;
 }
 
@@ -582,7 +589,7 @@ form.htmx-request .btn[type="submit"]::after {
   margin: 8px 0 0;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--ink);
-  font-size: .95rem;
+  font-size: 0.95rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -590,7 +597,7 @@ form.htmx-request .btn[type="submit"]::after {
 }
 
 .tag {
-  font-size: .8rem;
+  font-size: 0.8rem;
   color: var(--paper);
   background: var(--accent);
   padding: 1px 6px;
@@ -617,7 +624,7 @@ form.htmx-request .btn[type="submit"]::after {
   gap: 4px 0;
   margin-top: 4px;
   padding-top: 10px;
-  border-top: 1px dashed rgba(22, 21, 19, .35);
+  border-top: 1px dashed rgba(22, 21, 19, 0.35);
 }
 
 .card__actions .inline {
@@ -637,7 +644,7 @@ form.htmx-request .btn[type="submit"]::after {
   gap: 5px;
   min-block-size: var(--target-size);
   font: inherit;
-  font-size: .9rem;
+  font-size: 0.9rem;
   white-space: nowrap;
   color: var(--ink);
   background: none;
@@ -660,7 +667,7 @@ form.htmx-request .btn[type="submit"]::after {
 }
 
 .link-btn::after {
-  content: "";
+  content: '';
   position: absolute;
   left: 2px;
   right: 2px;
@@ -669,7 +676,7 @@ form.htmx-request .btn[type="submit"]::after {
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform .2s var(--ease);
+  transition: transform 0.2s var(--ease);
 }
 
 .link-btn:hover::after {
@@ -682,18 +689,18 @@ form.htmx-request .btn[type="submit"]::after {
 
 @media (prefers-reduced-motion: no-preference) {
   .card.is-new {
-    animation: rise .7s var(--ease) both;
+    animation: rise 0.7s var(--ease) both;
   }
 
   .card.htmx-swapping {
-    animation: sink .45s ease-in forwards;
+    animation: sink 0.45s ease-in forwards;
     pointer-events: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .card.htmx-swapping {
-    animation: fade-out .2s ease-out forwards;
+    animation: fade-out 0.2s ease-out forwards;
     pointer-events: none;
   }
 }
@@ -701,7 +708,7 @@ form.htmx-request .btn[type="submit"]::after {
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(40px) scale(.96);
+    transform: translateY(40px) scale(0.96);
     clip-path: inset(0 0 100% 0);
   }
 
@@ -789,7 +796,7 @@ form.htmx-request .btn[type="submit"]::after {
   box-shadow: 8px 8px 0 var(--ink);
   opacity: 0;
   transition-property: opacity, transform, display, overlay;
-  transition-duration: .25s;
+  transition-duration: 0.25s;
   transition-timing-function: var(--ease);
   transition-behavior: allow-discrete;
 }
@@ -805,7 +812,7 @@ form.htmx-request .btn[type="submit"]::after {
   overflow: hidden;
   overscroll-behavior: contain;
   transition-property: background-color, backdrop-filter, display, overlay;
-  transition-duration: .25s;
+  transition-duration: 0.25s;
   transition-timing-function: var(--ease);
   transition-behavior: allow-discrete;
 }
@@ -815,7 +822,7 @@ form.htmx-request .btn[type="submit"]::after {
 }
 
 .modal[open]::backdrop {
-  background: rgba(22, 21, 19, .55);
+  background: rgba(22, 21, 19, 0.55);
   backdrop-filter: blur(2px);
 }
 
@@ -832,7 +839,7 @@ form.htmx-request .btn[type="submit"]::after {
 
 @media (prefers-reduced-motion: no-preference) {
   .modal {
-    transform: translateY(12px) scale(.98);
+    transform: translateY(12px) scale(0.98);
   }
 
   .modal[open] {
@@ -841,7 +848,7 @@ form.htmx-request .btn[type="submit"]::after {
 
   @starting-style {
     .modal[open] {
-      transform: translateY(12px) scale(.98);
+      transform: translateY(12px) scale(0.98);
     }
   }
 }
@@ -923,7 +930,7 @@ form.htmx-request .btn[type="submit"]::after {
   opacity: 0;
   transform: translate(-50%, 0);
   transition-property: opacity, transform, display, overlay;
-  transition-duration: .25s;
+  transition-duration: 0.25s;
   transition-timing-function: var(--ease);
   transition-behavior: allow-discrete;
   z-index: 50;
@@ -997,14 +1004,14 @@ form.htmx-request .btn[type="submit"]::after {
 .site-footer {
   text-align: center;
   padding-bottom: 24px;
-  font-size: .9rem;
+  font-size: 0.9rem;
   color: var(--ink-soft);
 }
 
 .site-footer__ground {
   height: 34px;
-  background: url("../img/ground.webp") repeat-x center bottom / auto 34px;
-  opacity: .8;
+  background: url('../img/ground.webp') repeat-x center bottom / auto 34px;
+  opacity: 0.8;
 }
 
 .site-footer p {
@@ -1014,7 +1021,7 @@ form.htmx-request .btn[type="submit"]::after {
 @media (max-width: 1360px) {
   .site-header__inner {
     grid-template-columns: 1fr;
-    grid-template-areas: "nav" "brand";
+    grid-template-areas: 'nav' 'brand';
   }
 
   .nav {
@@ -1038,7 +1045,7 @@ form.htmx-request .btn[type="submit"]::after {
 @media (max-width: 960px) {
   .scene {
     width: 46%;
-    opacity: .45;
+    opacity: 0.45;
   }
 
   .nav {
@@ -1047,7 +1054,7 @@ form.htmx-request .btn[type="submit"]::after {
 
   .bury-form {
     grid-template-columns: 1fr 1fr;
-    grid-template-areas: "title title" "cause cause" "born died" "category submit";
+    grid-template-areas: 'title title' 'cause cause' 'born died' 'category submit';
   }
 
   .bury-form .btn {
@@ -1062,7 +1069,7 @@ form.htmx-request .btn[type="submit"]::after {
 
   .site-header__inner {
     grid-template-columns: 1fr;
-    grid-template-areas: "nav" "brand";
+    grid-template-areas: 'nav' 'brand';
     min-height: 0;
   }
 
@@ -1115,7 +1122,7 @@ form.htmx-request .btn[type="submit"]::after {
   .bury-form,
   .edit-form {
     grid-template-columns: 1fr;
-    grid-template-areas: "title" "cause" "category" "born" "died" "submit";
+    grid-template-areas: 'title' 'cause' 'category' 'born' 'died' 'submit';
   }
 
   .edit-form .field--submit {
@@ -1135,7 +1142,7 @@ form.htmx-request .btn[type="submit"]::after {
   .card {
     grid-template-columns: 76px 1fr;
     grid-template-rows: auto;
-    grid-template-areas: "stone title" "stone dates" "cause cause" "actions actions";
+    grid-template-areas: 'stone title' 'stone dates' 'cause cause' 'actions actions';
     gap: 0 14px;
     padding: 14px;
   }
@@ -1194,11 +1201,11 @@ form.htmx-request .btn[type="submit"]::after {
   }
 
   .card__dates {
-    font-size: .85rem;
+    font-size: 0.85rem;
   }
 
   .link-btn {
-    font-size: .82rem;
+    font-size: 0.82rem;
     gap: 3px;
   }
 
@@ -1213,11 +1220,10 @@ form.htmx-request .btn[type="submit"]::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .modal,
   .modal::backdrop,
   .toast {
-    transition-duration: .1s;
+    transition-duration: 0.1s;
   }
 
   .link-btn::after {
@@ -1226,7 +1232,6 @@ form.htmx-request .btn[type="submit"]::after {
 }
 
 @media (forced-colors: active) {
-
   :focus-visible,
   input:focus-visible,
   select:focus-visible,
